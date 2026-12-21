@@ -88,6 +88,35 @@ python prediction_with_PreTrainedModel.py \
     --output_dir="output"
 ```
 
+## API
+
+Run the local FastAPI service:
+
+```powershell
+uvicorn api.main:app --host 0.0.0.0 --port 8000 --workers 1
+```
+
+Open http://localhost:8000/docs for the interactive Swagger UI.
+
+| Method | Endpoint | Purpose | Expected result |
+|---|---|---|---|
+| `GET` | `http://localhost:8000/health` | Service health | `200` with status and service metadata |
+| `GET` | `http://localhost:8000/` | Service information | `200` with service information and endpoint index |
+| `GET` | `http://localhost:8000/models` | Model metadata | `200` with model metadata list |
+| `GET` | `http://localhost:8000/v1/models` | OpenAI-compatible model list | `200` with an OpenAI-style model list |
+| `GET` | `http://localhost:8000/forward/health` | Forward-model health | `200` with `{"status":"ok","task":"forward","loaded":true}` |
+| `GET` | `http://localhost:8000/predict/forward/health` | Forward-model health alias | Same result as `/forward/health` |
+| `GET` | `http://localhost:8000/retrosynthesis/health` | Retrosynthesis-model health | `200` with `{"status":"unavailable","loaded":false}` |
+| `GET` | `http://localhost:8000/predict/retrosynthesis/health` | Retrosynthesis health alias | Same result as `/retrosynthesis/health` |
+| `GET` | `http://localhost:8000/yield/health` | Yield-model health | `200` with `{"status":"unavailable","loaded":false}` |
+| `GET` | `http://localhost:8000/predict/yield/health` | Yield health alias | Same result as `/yield/health` |
+| `GET` | `http://localhost:8000/predict/forward` | Forward prediction usage | `200` with usage information and request schema |
+| `POST` | `http://localhost:8000/predict/forward` | Forward reaction prediction | `200` with ranked product predictions |
+| `POST` | `http://localhost:8000/predict/retrosynthesis` | Retrosynthesis prediction | `503` if the model is disabled/not loaded |
+| `POST` | `http://localhost:8000/predict/yield` | Yield prediction | `503` if the model is disabled/not loaded |
+| `GET` | `http://localhost:8000/docs` | Interactive API documentation | Swagger UI |
+| `GET` | `http://localhost:8000/openapi.json` | OpenAPI specification | Full OpenAPI JSON document |
+
 
 # Fine-tuning
 If your dataset is very specific and different from ORD's data, ReactionT5 may not predict well. In that case, you can fine-tune ReactionT5 on your dataset. From our study, ReactionT5's performance drastically improved its performance by fine-tuning using relatively small data (100 reactions).
